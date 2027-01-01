@@ -1,6 +1,6 @@
 {
- "name": "Mi Jornada 2",
- "short_name": "Mi Jornada 2",
+ "name": "Mi Jornada",
+ "short_name": "Mi Jornada",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

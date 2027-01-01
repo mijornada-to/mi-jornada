@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Mi Jornada 2</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Mi Jornada</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icono-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mi Jornada 2">
+<meta name="apple-mobile-web-app-title" content="Mi Jornada">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2a2a2d">
 <style>@font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
@@ -269,7 +269,7 @@ const vale=(k,v)=>{if(!obj(v))return false;if(k=='objetivos')return Object.entri
 return/^\d{4}-\d\d-\d\d$/.test(k)&&new Date(k+'T12:00Z').toISOString().startsWith(k)&&(!v.r||Array.isArray(v.r)&&HORA.test(v.r[0])&&(!v.r[1]||HORA.test(v.r[1])))&&(!v.n||typeof v.n=='string')&&(!v.t||/^(fes|vac|ap|des|adi|lab)$/.test(v.t))};
 window.copia={
 ultima(){const t=+localStorage.getItem('mj2-copia');return t?'Última copia: '+fecha(new Date(t)):'Todavía no has guardado ninguna copia'},
-async guardar(){const h=new Date(),n=`Mi Jornada 2 copia ${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}.json`;
+async guardar(){const h=new Date(),n=`Mi Jornada copia ${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}.json`;
 try{await compartir(n,new Blob([JSON.stringify({app:'mi-jornada',v:1,datos:leer()})],{type:'application/json'}));localStorage.setItem('mj2-copia',Date.now());document.querySelector('.copiaf').textContent=this.ultima()}catch(e){}},
 async recuperar(input){const f=input.files[0];input.value='';if(!f)return;let d;
 try{const j=JSON.parse(await f.text());d=j.datos;if(!['mi-jornada','ligera'].includes(j.app)||!obj(d)||!Object.entries(d).every(([k,v])=>vale(k,v)))throw 0}
@@ -438,8 +438,8 @@ if(rs.length){const total=sube(l,rs.at(-1))+rs.at(-1).offsetHeight;
 if(total>alto){const ini=rs.map(r=>sube(l,r)).find(y=>total-y<=alto)??sube(l,rs.at(-1)),h=document.createElement('div');h.style.height=alto-(total-ini)+'px';l.append(h)}
 const e=l.querySelector('.s');if(irSel&&!marking)l.scrollTop=e?sube(l,e):0;else if(arribaK&&arribaK.slice(0,7)==rs[0].dataset.k.slice(0,7))vuelve(l,arribaK);else if(e)l.scrollTop=sube(l,e)}
 irSel=false;arribaK=arriba(l);enteras(l);l.onscroll=()=>{if(l.isConnected){arribaK=arriba(l);enteras(l)}}}
-// Al pintar, la paleta acorta la lista: solo se ven los días que caben enteros.
-function enteras(l){if(!marking)return;const fin=l.getBoundingClientRect().bottom+1;filas(l).forEach(r=>r.style.visibility=r.getBoundingClientRect().bottom>fin?'hidden':'')}
+// La lista enseña solo filas enteras: la que quedaría cortada abajo no se dibuja.
+function enteras(l){const fin=l.getBoundingClientRect().bottom+1;filas(l).forEach(r=>r.style.visibility=r.getBoundingClientRect().bottom>fin?'hidden':'')}
 function filaMes(k){const l=document.querySelector('.mxl');arribaK=arriba(l);if(k==sel){fichable(k)?edit(k):openNote(k);return}sel=k;draw()}
 const OK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function mes(){const c=cells(Y,Mo),cw=W()/7,ch=Math.max(44,Math.min(60,(innerHeight-498)/6)),rows=Math.ceil((c.off+c.n)/7);let g='';
