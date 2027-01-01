@@ -360,6 +360,7 @@ const btn=(t,on,o='')=>`<button class="bb" ${o} onclick="${on}">${t}</button>`;
 const nav=()=>`<nav>${['Hoy','Mes','Año'].map((t,i)=>`<button ${i==tab?'class="on" aria-current="page"':''} id="p-${t}" onclick="go(${i})">${t}</button>`).join('')}</nav>`;
 const NOTA='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 13v6H5V5h6"/><path d="M10 14l1-4 8-8 3 3-8 8z"/></svg>';
 const apunta=k=>`<button class="ci" aria-label="Nota del día" onclick="openNote('${k}')">${NOTA}</button>`;
+const copiaBtn=()=>`<button class="ci" aria-label="Guardar copia" onclick="copia.guardar()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 10l4.5 4.5L16.5 10M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></button>`;
 const barra=(izq,k)=>`<div class="mxbar">${izq}${nav()}${apunta(k)}</div>`;
 const CT={fes:'#f2766f',vac:'#6fb3f2',ap:'#c39bf3',des:'#f3ab63',adi:'#79d295'};
 const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -414,11 +415,11 @@ function filasHoy(base=TODAY){const hay=k=>rec[k]||obs[k]||kind(k)=='fes',lun=lu
 const una=(k,pre='')=>{const nm=NAMES[kind(k)],hoy=k==TODAY;return fila(k,hoy?'Hoy':pre+DIAS[day(k).getDay()]+' '+ +k.slice(8),{...(k==TODAY&&base==TODAY?{punto:nm?CT[kind(k)]:'',linea:nm}:infoDia(k)),sel:hoy,on:`filaHoy('${k}')`})};
 const l=[0,1,2,3,4].map(i=>next(lun,i)).filter(k=>k>base&&hay(k)),h=l.map(k=>una(k));
 if(base==TODAY){if(!l.length)for(let i=1;i<=120;i++){const k=next(TODAY,i);if(hay(k)){h.push(una(k,'Próximo: '));break}}if(obs[TODAY])h.unshift(una(TODAY))}
-return h.slice(0,2).join('')}
+return h.slice(0,3).join('')}
 function filaHoy(k){if(k!=TODAY)return openDay(k);fichable(k)?edit(k):openNote(k)}
 let hd='',hueco=null;
 function otro(){const t=totals(clampY(NOW.getFullYear()));
-return`<main class="mxh">${head(wd(hd),dh(hd))}${warnUI()}<div class="mid"><button class="tapline ${rec[hd]?'':fichable(hd)?'nr falta':'nr'}" onclick="edit(hd)">${cuerpo(hd)}</button>${obs[hd]?`<p class="obs" role="button" onclick="openNote('${hd}')">${esc(obs[hd])}</p>`:''}</div>${week(hd)}<div class="mxn">${filasHoy(hd)}</div>${lista2(t)}</main><footer><div class="gap"></div>${barra(noteBtn(hd),hd)}</footer>`}
+return`<main class="mxh">${head(wd(hd),dh(hd))}${warnUI()}<div class="mid"><button class="tapline ${rec[hd]?'':fichable(hd)?'nr falta':'nr'}" onclick="edit(hd)">${cuerpo(hd)}</button>${obs[hd]?`<p class="obs" role="button" onclick="openNote('${hd}')">${esc(obs[hd])}</p>`:''}</div>${week(hd)}<div class="mxn">${filasHoy(hd)}</div>${lista2(t)}</main><footer><div class="gap"></div>${barra(copiaBtn(),hd)}</footer>`}
 function hoy(){if(hd&&hd!=TODAY)return otro();const r=rec[TODAY],k=kind(TODAY),y=clampY(NOW.getFullYear()),t=totals(y),now=toM(hhmm()),l=missed(),last=l[l.length-1];let a,b='';
 const G='font-size:76px;letter-spacing:-2px',tocar=h=>`<button class="tapline" onclick="edit('${TODAY}')">${h}</button>`;
 if(r&&r[1]){const m=mins(r),x=m-420,h=sh(r[0])+' – '+sh(r[1]);a=tocar(big(m,G)+sub(h,'',x>0?`<span class="or">${hmin2(x)} extras</span>`:x<0&&k=='lab'?`<span>${dif(x)}</span>`:''))}
@@ -427,7 +428,7 @@ else if(NAMES[k])a=word(ESP[k]||NAMES[k],k)+sub(cap(back()));
 else if(k=='we')a=word('Fin de semana')+sub(cap(back()));
 else{a=`<div class="n" style="${G}">${sh(hhmm())}</div>`+sub('Saldrías a las '+clock(now+420));b=btn('Fichar entrada','punch()',ready?'':'disabled')}
 return`<main class="mxh">${head(wd(TODAY),dh(TODAY))}${warnUI()}${last?`<button class="miss" onclick="edit('${last}')">${wd(last)} ${last.slice(0,7)==TODAY.slice(0,7)?+last.slice(8):dm(last)} sin ${rec[last]?'salida':'fichar'}${l.length>1?`, y ${l.length-1} más`:''}</button>`:''}
-<div class="mid">${a}</div>${week()}<div class="mxn">${filasHoy()}</div>${lista2(t)}</main><footer>${b||'<div class="gap"></div>'}${barra(noteBtn(TODAY),TODAY)}</footer>`}
+<div class="mid">${a}</div>${week()}<div class="mxn">${filasHoy()}</div>${lista2(t)}</main><footer>${b||'<div class="gap"></div>'}${barra(copiaBtn(),TODAY)}</footer>`}
 // Las filas que no caben se quitan, empezando por abajo.
 function ajustaHoy(){const m=document.querySelector('main'),c=m.querySelector('.mxn');if(!c)return;while(c.children.length&&m.scrollHeight>m.clientHeight)c.lastElementChild.remove()}
 function punch(){if(!ready)return;const out=!!rec[TODAY];if(roll()&&out)return;if(locked()||rec[TODAY]?.[1]||!rec[TODAY]&&kind(TODAY)!='lab')return draw();const n=hhmm();if(rec[TODAY])rec[TODAY]=[rec[TODAY][0],n];else{rec[TODAY]=[n,''];lastIn=Date.now()}persist([TODAY]);draw()}
