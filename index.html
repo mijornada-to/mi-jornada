@@ -411,7 +411,7 @@ return`<button data-k="${k}" aria-label="${wd(k)} ${dm(k)}" onclick="openDay('${
 const lista2=t=>`<div class="list ir">${row('Este año',`${mil(worked(t))} de ${mil(Math.round(t.obj/60))} h`,'openGoal()')}${row('Extras',hmin(t.av)+dayoff(t.av),"push('extras')",t.av<0?'red':'')}</div>`;
 // Como mucho dos: los días anotados o festivos que vienen después del elegido, en su semana.
 // En Hoy cuenta también la nota de hoy y, si no queda ninguno, se enseña el siguiente.
-function filasHoy(base=TODAY){const hay=k=>rec[k]||obs[k]||kind(k)=='fes',lun=lunes(base);
+function filasHoy(base=TODAY){const hay=k=>rec[k]||obs[k]||NAMES[kind(k)],lun=lunes(base);
 const una=(k,pre='')=>{const nm=NAMES[kind(k)],hoy=k==TODAY;return fila(k,hoy?'Hoy':pre+DIAS[day(k).getDay()]+' '+ +k.slice(8),{...(k==TODAY&&base==TODAY?{punto:nm?CT[kind(k)]:'',linea:nm}:infoDia(k)),sel:hoy,on:`filaHoy('${k}')`})};
 const l=[0,1,2,3,4].map(i=>next(lun,i)).filter(k=>k>base&&hay(k)),h=l.map(k=>una(k));
 if(base==TODAY){if(!l.length)for(let i=1;i<=120;i++){const k=next(TODAY,i);if(hay(k)){h.push(una(k,'Próximo: '));break}}if(obs[TODAY])h.unshift(una(TODAY))}
