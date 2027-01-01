@@ -250,6 +250,7 @@ main.mxm.mxp header>div:last-child{position:static}
 .mxc small.or{color:#f3ab63;margin-top:4px}
 header h1>span.yh{display:block;margin:0;font-size:inherit;line-height:inherit;color:var(--low)}
 main>header+.year{margin-top:16px}
+.mxf small .nt{color:#e6e6ea}
 main.mxa>.cn{height:56px;box-sizing:border-box;visibility:hidden}
 </style></head><body><div id="app"></div>
 <script>
@@ -350,7 +351,11 @@ const barra=(izq,k)=>`<div class="mxbar">${izq}${nav()}${apunta(k)}</div>`;
 const CT={fes:'#f2766f',vac:'#6fb3f2',ap:'#c39bf3',des:'#f3ab63',adi:'#79d295'};
 const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const fila=(k,titulo,o={})=>{const t=kind(k),esp=NAMES[t];
-return`<button class="mxf${o.sel?' s':''}" data-k="${k}"${o.on?` onclick="${o.on}"`:''}><b><span>${titulo}${o.punto?`<i style="background:${o.punto}"></i>`:''}</span><em>${o.der||''} ›</em></b>${o.linea?`<small>${o.linea}</small>`:''}${obs[k]?`<small class="nt">${esc(obs[k])}</small>`:''}</button>`};
+const n=obs[k]||'',sep=o.linea&&n?(/^[a-záéíóúñ]/.test(n)?' ':' · '):'';
+return`<button class="mxf${o.sel?' s':''}" data-k="${k}"${o.on?` onclick="${o.on}"`:''}><b><span>${titulo}${o.punto?`<i style="background:${o.punto}"></i>`:''}</span><em>${o.der||''} ›</em></b>${o.linea||n?`<small>${o.linea||''}${sep}<span class="nt">${esc(n)}</span></small>`:''}</button>`};
+// Los mismos datos para un día, en Mes y en Hoy.
+const infoDia=k=>{const t=kind(k),esp=NAMES[t],r=rec[k],m=mins(r),x=m-420,h=r&&r[0]?r[0]+' – '+(r[1]||'en curso')+(x>0?' · '+x+' min extra':''):esp||(t=='we'?'Fin de semana':k>TODAY?'':'Sin fichar');
+return{punto:CT[t]||(x>=15?'#f3ab63':'transparent'),der:m?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):'',linea:(esp&&r&&r[0]?esp+' · ':'')+h}};
 const warnUI=()=>warn?`<p class="warn" role="status">${warn}</p>`:'';
 const row=(a,b,on,c='',s='')=>`<${on?'button':'div'} class="row" ${on?`onclick="${on}"`:''}><span>${a}${s?`<small>${s}</small>`:''}</span><em class="${c}">${b}</em></${on?'button':'div'}>`;
 const NAMES={fes:'Festivo',vac:'Vacaciones',ap:'Día libre',des:'Descanso',adi:'Día adicional'};
@@ -391,8 +396,8 @@ return`<button data-k="${k}" aria-label="${wd(k)} ${dm(k)}" onclick="openDay('${
 const lista2=t=>`<div class="list ir">${row('Este año',`${mil(worked(t))} de ${mil(Math.round(t.obj/60))} h`,'openGoal()')}${row('Extras',hmin(t.av)+dayoff(t.av),"push('extras')",t.av<0?'red':'')}</div>`;
 // Como mucho dos: los días anotados o festivos que vienen después del elegido, en su semana.
 // En Hoy cuenta también la nota de hoy y, si no queda ninguno, se enseña el siguiente.
-function filasHoy(base=TODAY){const hay=k=>obs[k]||kind(k)=='fes',lun=lunes(base);
-const una=(k,pre='')=>{const nm=NAMES[kind(k)],hoy=k==TODAY;return fila(k,hoy?'Hoy':pre+DIAS[day(k).getDay()]+' '+ +k.slice(8),{sel:hoy,punto:nm?CT[kind(k)]:'',linea:hoy?'':nm,on:`filaHoy('${k}')`})};
+function filasHoy(base=TODAY){const hay=k=>rec[k]||obs[k]||kind(k)=='fes',lun=lunes(base);
+const una=(k,pre='')=>{const nm=NAMES[kind(k)],hoy=k==TODAY;return fila(k,hoy?'Hoy':pre+DIAS[day(k).getDay()]+' '+ +k.slice(8),{...(k==TODAY&&base==TODAY?{punto:nm?CT[kind(k)]:'',linea:nm}:infoDia(k)),sel:hoy,on:`filaHoy('${k}')`})};
 const l=[0,1,2,3,4].map(i=>next(lun,i)).filter(k=>k>base&&hay(k)),h=l.map(k=>una(k));
 if(base==TODAY){if(!l.length)for(let i=1;i<=120;i++){const k=next(TODAY,i);if(hay(k)){h.push(una(k,'Próximo: '));break}}if(obs[TODAY])h.unshift(una(TODAY))}
 return h.slice(0,2).join('')}
@@ -421,10 +426,9 @@ const uno=(v,n)=>v==1?{festivos:'festivo',libres:'libre',adicionales:'adicional'
 const TY=[['fes','Festivo','días festivos'],['vac','Vacaciones','días de vacaciones'],['ap','Libres','días libres'],['des','Descanso','días de descanso'],['adi','Adicional','días adicionales']];
 // La lista recuerda el día que tenía arriba. irSel: llevarla al día elegido.
 let arribaK=null,irSel=true;
-const filasMes=()=>{const out=[];for(let d=cells(Y,Mo).n;d;d--){const k=iso(Y,Mo,d),t=kind(k),esp=NAMES[t],r=rec[k];
-if(!(r||obs[k]||t=='fes'||k==sel&&!marking))continue;
-const m=mins(r),x=m-420,linea=r&&r[0]?r[0]+' – '+(r[1]||'en curso')+(x>0?' · '+x+' min extra':''):esp||(t=='we'?'Fin de semana':k>TODAY?'':'Sin fichar');
-out.push(fila(k,DIAS[day(k).getDay()]+' '+d,{sel:k==sel&&!marking,punto:CT[t]||(x>=15?'#f3ab63':'transparent'),der:m?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):'',linea:(esp&&r&&r[0]?esp+' · ':'')+linea,on:marking?'':`filaMes('${k}')`}))}
+const filasMes=()=>{const out=[];for(let d=cells(Y,Mo).n;d;d--){const k=iso(Y,Mo,d);
+if(!(rec[k]||obs[k]||kind(k)=='fes'||k==sel&&!marking))continue;
+out.push(fila(k,DIAS[day(k).getDay()]+' '+d,{...infoDia(k),sel:k==sel&&!marking,on:marking?'':`filaMes('${k}')`}))}
 return out.join('')};
 const filas=l=>[...l.querySelectorAll('.mxf')],sube=(l,r)=>r.offsetTop-filas(l)[0].offsetTop;
 const arriba=l=>(filas(l).find(r=>sube(l,r)>=l.scrollTop-2)||filas(l).at(-1))?.dataset.k;
