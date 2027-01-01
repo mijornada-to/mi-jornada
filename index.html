@@ -389,17 +389,17 @@ function week(base=TODAY){const lun=lunes(base);
 return`<div class="wk">${[0,1,2,3,4].map(i=>{const k=next(lun,i),b=block(k),q=rec[k],x=q&&q[1]?mins(q)-420:0,n=x>=15?Math.min(5,Math.max(2,Math.round(x/12))):0;
 return`<button data-k="${k}" aria-label="${wd(k)} ${dm(k)}" onclick="openDay('${k}')" class="${b||'no'} ${k==base?'sv':''}"><small>${'LMXJV'[i]}</small><b>${+k.slice(8)}${n?`<u style="width:${f1(n*3.1-1.7)}px"></u>`:''}</b>${q&&!q[1]&&k<TODAY?'<small class="ss">sin salida</small>':''}</button>`}).join('')}</div>`}
 const lista2=t=>`<div class="list ir">${row('Este año',`${mil(worked(t))} de ${mil(Math.round(t.obj/60))} h`,'openGoal()')}${row('Extras',hmin(t.av)+dayoff(t.av),"push('extras')",t.av<0?'red':'')}</div>`;
-// Los días anotados o festivos de la semana que se ve. En la de hoy, si no queda ninguno, el siguiente.
+// Como mucho dos: los días anotados o festivos que vienen después del elegido, en su semana.
+// En Hoy cuenta también la nota de hoy y, si no queda ninguno, se enseña el siguiente.
 function filasHoy(base=TODAY){const hay=k=>obs[k]||kind(k)=='fes',lun=lunes(base);
 const una=(k,pre='')=>{const nm=NAMES[kind(k)],hoy=k==TODAY;return fila(k,hoy?'Hoy':pre+DIAS[day(k).getDay()]+' '+ +k.slice(8),{sel:hoy,punto:nm?CT[kind(k)]:'',linea:hoy?'':nm,on:`filaHoy('${k}')`})};
-const l=[0,1,2,3,4].map(i=>next(lun,i)).filter(k=>base==TODAY?k>TODAY&&hay(k):k!=base&&hay(k));
-let h=l.map(k=>una(k)).join('');
-if(base==TODAY){if(obs[TODAY])h=una(TODAY)+h;if(!l.length)for(let i=1;i<=120;i++){const k=next(TODAY,i);if(hay(k)){h+=una(k,'Próximo: ');break}}}
-return h}
+const l=[0,1,2,3,4].map(i=>next(lun,i)).filter(k=>k>base&&hay(k)),h=l.map(k=>una(k));
+if(base==TODAY){if(!l.length)for(let i=1;i<=120;i++){const k=next(TODAY,i);if(hay(k)){h.push(una(k,'Próximo: '));break}}if(obs[TODAY])h.unshift(una(TODAY))}
+return h.slice(0,2).join('')}
 function filaHoy(k){if(k!=TODAY)return openDay(k);fichable(k)?edit(k):openNote(k)}
 let hd='',hueco=null;
 function otro(){const t=totals(clampY(NOW.getFullYear()));
-return`<main class="mxh">${head(wd(hd),dh(hd))}${warnUI()}<div class="mid"><button class="tapline ${rec[hd]?'':fichable(hd)?'nr falta':'nr'}" onclick="edit(hd)">${cuerpo(hd)}</button>${obs[hd]?`<p class="obs" role="button" onclick="openNote('${hd}')">${esc(obs[hd])}</p>`:''}</div>${week(hd)}<div class="mxn">${filasHoy(hd)}</div>${lista2(t)}</main><footer><div class="gap"><div class="lk"><button onclick="hd='';draw(true)">Volver a hoy</button></div></div>${barra(noteBtn(hd),hd)}</footer>`}
+return`<main class="mxh">${head(wd(hd),dh(hd))}${warnUI()}<div class="mid"><button class="tapline ${rec[hd]?'':fichable(hd)?'nr falta':'nr'}" onclick="edit(hd)">${cuerpo(hd)}</button>${obs[hd]?`<p class="obs" role="button" onclick="openNote('${hd}')">${esc(obs[hd])}</p>`:''}</div>${week(hd)}<div class="mxn">${filasHoy(hd)}</div>${lista2(t)}</main><footer><div class="gap"></div>${barra(noteBtn(hd),hd)}</footer>`}
 function hoy(){if(hd&&hd!=TODAY)return otro();const r=rec[TODAY],k=kind(TODAY),y=clampY(NOW.getFullYear()),t=totals(y),now=toM(hhmm()),l=missed(),last=l[l.length-1];let a,b='';
 const G='font-size:76px;letter-spacing:-2px',tocar=h=>`<button class="tapline" onclick="edit('${TODAY}')">${h}</button>`;
 if(r&&r[1]){const m=mins(r),x=m-420,h=sh(r[0])+' – '+sh(r[1]);a=tocar(big(m,G)+sub(h,'',x>0?`<span class="or">${hmin2(x)} extras</span>`:x<0&&k=='lab'?`<span>${dif(x)}</span>`:''))}
