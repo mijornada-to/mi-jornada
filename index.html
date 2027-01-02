@@ -16,6 +16,7 @@ html,body{-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;--dim:#a6a6ad;--low:#a6a6ad;--blue:#0071eb}
 *{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#2a2a2d}
+html,body{touch-action:pan-x pan-y}
 body{color:#fff;font:400 19px/1.3 Inter,-apple-system,system-ui,sans-serif;font-optical-sizing:auto;letter-spacing:-.25px;font-variant-numeric:tabular-nums;overflow:hidden}
 #app{position:relative;max-width:430px;height:100%;margin:auto;padding-top:env(safe-area-inset-top,0px);display:flex;flex-direction:column}
 main{flex:1;overflow:hidden auto;padding:8px 26px 14px;display:flex;flex-direction:column;scrollbar-width:none}
@@ -261,6 +262,9 @@ main.mxh>.mid .n:not(.w){font-size:76px;letter-spacing:-2px}main.mxh>.mid .obs{-
 .sub#err{white-space:normal}
 @media(max-width:350px){main.mxh .list .row{font-size:15px;gap:6px}.pal button{font-size:11px;letter-spacing:-.4px}}
 </style></head><body><div id="app"></div>
+<script>
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+</script>
 <script>
 /* Todo se guarda en este iPhone. */
 (()=>{let KEY='mj2-datos';
